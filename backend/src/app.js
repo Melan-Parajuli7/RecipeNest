@@ -11,12 +11,37 @@ const adminRoutes = require("./routes/admin.routes");
 
 const app = express();
 
-// ====================== MIDDLEWARE ======================
-app.use(cors({
-  origin: CLIENT_URL,
-  credentials: true,
-}));
+// ====================== CORS ======================
+// CLIENT_URL can hold one URL or several separated by commas
+const allowedOrigins = [
+  ...(CLIENT_URL || "").split(","),
+  "https://recipe-nest-theta.vercel.app",
+  "http://localhost:5173",
+]
+  .map((url) => url.trim().replace(/\/$/, "")) // remove spaces and trailing slash
+  .filter(Boolean);
 
+// Allows Vercel preview URLs like https://recipe-nest-xxxx-melan6.vercel.app
+const vercelPreviewRegex = /^https:\/\/recipe-nest-[a-z0-9-]+-melan6\.vercel\.app$/;
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (Postman, server-to-server)
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin) || vercelPreviewRegex.test(origin)) {
+        return callback(null, true);
+      }
+
+      console.log("Blocked by CORS:", origin);
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
+
+// ====================== MIDDLEWARE ======================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -27,7 +52,7 @@ if (NODE_ENV === "development") {
   });
 }
 
-// ====================== STATIC FILE SERVING (FIXED) ======================
+// ====================== STATIC FILE SERVING ======================
 const uploadsRoot = path.join(__dirname, "../uploads");
 const profilePicsPath = path.join(uploadsRoot, "profile_pics");
 const recipeImagesPath = path.join(uploadsRoot, "recipe_images");
@@ -41,12 +66,15 @@ app.use("/uploads", express.static(uploadsRoot));
 
 // Extra safety routes (supports both correct and incorrect folder names in DB)
 app.use("/uploads/profile_pics", express.static(profilePicsPath));
-app.use("/uploads/profilePics", express.static(profilePicsPath));   // for old records with capital P
+app.use("/uploads/profilePics", express.static(profilePicsPath)); // for old records with capital P
 
 console.log(" Static middleware for /uploads registered successfully");
 
 // ====================== DATABASE & ROUTES ======================
 connectDB();
+
+// Silence browser favicon requests
+app.get("/favicon.ico", (req, res) => res.status(204).end());
 
 // Health check
 app.get("/", (req, res) => {
@@ -88,6 +116,5 @@ app.listen(PORT, () => {
   console.log(` Server running on port ${PORT}`);
   console.log(` Uploads folder served from: ${uploadsRoot}`);
 });
-
 
 module.exports = app;
