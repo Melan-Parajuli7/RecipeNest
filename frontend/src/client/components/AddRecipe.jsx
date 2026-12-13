@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../../shared/components/Footer";
 
-const API_BASE_URL = "http://localhost:3000";
-
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const CATEGORIES = [
   "breakfast","lunch","dinner","appetizer","snack",
   "dessert","beverage","soup","salad","side-dish","sauce","other",
@@ -29,7 +28,6 @@ const AddRecipe = () => {
   const [tags, setTags] = useState("");
   const [tips, setTips] = useState("");
   const [equipment, setEquipment] = useState("");
-  const [status, setStatus] = useState("published");
 
   // ── Images ──────────────────────────────────────────────
   const [thumbnail, setThumbnail] = useState(null);

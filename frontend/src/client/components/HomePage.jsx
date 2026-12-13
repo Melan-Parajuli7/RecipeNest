@@ -4,7 +4,7 @@ import { handleSuccess } from "../../shared/utils/utils";
 import { ToastContainer } from "react-toastify";
 import CommentSection from "../pages/CommentSection";
 
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const CATEGORIES = [
   { label: "All", value: "all" },

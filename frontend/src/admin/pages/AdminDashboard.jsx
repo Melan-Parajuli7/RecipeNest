@@ -20,8 +20,7 @@ const AdminDashboard = () => {
       try {
         const token = localStorage.getItem("jwtToken");
 
-        const res = await fetch("http://localhost:3000/api/admin/dashboard", {
-          method: "GET",
+          const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/admin/dashboard`, {          method: "GET",
           headers: {
             "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json",

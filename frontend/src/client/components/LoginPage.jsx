@@ -28,8 +28,7 @@ const Login = () => {
     }
 
     try {
-      const url = "http://localhost:3000/api/users/login";
-
+      const url = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/users/login`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
