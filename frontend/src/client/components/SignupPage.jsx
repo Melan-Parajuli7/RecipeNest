@@ -33,7 +33,7 @@ const SignupPage = () => {
       return handleError("Password must be at least 6 characters")
     }
     try {
-        const url = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/users/login`;      const res = await fetch(url, {
+        const url = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/users/register`;      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(signInfo)
