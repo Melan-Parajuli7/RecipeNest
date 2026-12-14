@@ -1,14 +1,14 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { handleError, handleSuccess } from "../../shared/utils/utils";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const Login = () => {
   const [loginInfo, setLoginInfo] = React.useState({
     email: "",
     password: "",
   });
-
-  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,8 +28,7 @@ const Login = () => {
     }
 
     try {
-      const url = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/users/login`;
-      const res = await fetch(url, {
+      const res = await fetch(`${API_BASE_URL}/api/users/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -38,7 +37,6 @@ const Login = () => {
       });
 
       const data = await res.json();
-      console.log("Login Response:", data);
 
       const { success, message, jwtToken, name } = data;
 
@@ -89,6 +87,7 @@ const Login = () => {
               type="email"
               name="email"
               id="email"
+              autoComplete="email"
               placeholder="Enter your Email....."
               value={loginInfo.email}
             />
@@ -101,6 +100,7 @@ const Login = () => {
               type="password"
               name="password"
               id="password"
+              autoComplete="current-password"
               placeholder="Enter your Password....."
               value={loginInfo.password}
             />
